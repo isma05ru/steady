@@ -9,7 +9,7 @@ const fill=async (s,v)=>{let el=q(s);Object.getOwnPropertyDescriptor(w.HTMLInput
 const text=async (t,s='button')=>{let b=[...d.querySelectorAll(s)].find(x=>x.textContent.trim()===t);assert(b,t);b.click();await wait()}
 const write=(k,v)=>{const el=q('.sheet [name='+k+']');assert(el,k);el.value=v}
 const submit=()=>click('.sheet form .primary')
-const entries=()=>Object.entries(JSON.parse(w.localStorage.getItem('steady.web.v1')).entries).filter(([id,r])=>id.startsWith('x:')&&r.value).map(([id,r])=>r.value)
+const entries=()=>Object.entries(JSON.parse(w.localStorage.getItem('steady.web.v1.fallback21')).entries).filter(([id,r])=>id.startsWith('x:')&&r.value).map(([id,r])=>r.value)
 ;(async()=>{
 await wait();await wait();await text('Финансы')
 for(const [i,n] of [['Мне должны','185000,01'],['Я должен','42000.02']]){
@@ -30,7 +30,7 @@ await text('Спорт');await text('＋ Упражнение');write('name','П
 assert(q('.v2 h2').textContent.includes('36'));await text('＋ Подход · 12 раз');assert(q('.v2 h2').textContent.includes('48'))
 await text('Итоги');await text('Цели и здоровье ↗');await text('＋ Цель');write('name','Чтение');write('unit','книг');write('target',20);write('value',5);await submit();assert.equal(q('.v2 progress').value,25)
 await click('.fab');await text('Вода');write('value',300);await submit();assert(q('.v2').textContent.includes('300 мл'))
-assert.equal(JSON.parse(w.localStorage.getItem('steady.web.v1')).entries['f:'+'a'.repeat(32)].value.kcal,300)
+assert.equal(JSON.parse(w.localStorage.getItem('steady.web.v1.fallback21')).entries['f:'+'a'.repeat(32)].value.kcal,300)
 await click('.fab');await text('Защита');write('pin','123456');write('again','123456')
 await submit();await new Promise(r=>setTimeout(r,500))
 assert(w.localStorage.getItem('steady.pin.v2'))

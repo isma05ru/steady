@@ -29,6 +29,8 @@ export function Timer({id,dateKey}:{id:string,dateKey:string}){
  const [end,setEnd]=useState(prev?.end||0),[remaining,setTime]=useState(prev?.remaining??600),[length,setLength]=useState(prev?.length||600)
  const [failed,fail]=useState(false)
  function store(end:number,remaining:number,length:number){
+  const current=timerData()
+  if(end&&current?.id!==id&&current?.end>Date.now()&&!confirm('Другой таймер ещё идёт. Осталось '+Math.ceil((current.end-Date.now())/60000)+' мин. Заменить?'))return
   try{localStorage.setItem(timerKey,JSON.stringify({id,date:dateKey,end,remaining,length}));fail(false)}catch{fail(true)}
   setEnd(end);setTime(remaining);setLength(length)
  }

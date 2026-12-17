@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "test": "node test.cjs && node v2.cjs && node math.cjs"
+    "test": "node test.cjs && node v2.cjs && node math.cjs && node v21.cjs && node reconcile.cjs"
   },
   "devDependencies": {
     "react": "19.3.1",

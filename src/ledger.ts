@@ -1,5 +1,6 @@
 export const currencies=['RUB','USD','EUR','AED','TRY','KZT','GBP','CNY','GEL','KGS','UZS']
 export function cents(v:string){
+ if(!/^(?:\d{1,12}|\d{1,3}(?:[ \u00a0\u202f]\d{3}){1,3})(?:[,.]\d{1,2})?$/.test(v.trim()))throw Error('Проверьте разделители и копейки.')
  const m=/^(\d{1,12})(?:[,.](\d{1,2}))?$/.exec(v.trim().replace(/[ \u00a0\u202f]/g,''))
  if(!m)throw Error('Введите сумму с точностью до сотых.')
  const n=Number(m[1])*100+Number((m[2]||'').padEnd(2,'0'))
@@ -22,16 +23,24 @@ export function check(r){
  if(r===null)return
  const fail=()=>{throw Error('Проверьте значения и дату.')}
  if(!r||!validDate(r.date)||typeof r.name!=='string'||!r.name.trim()||r.name.length>5000)fail()
+ if(r.history!==undefined&&(!Array.isArray(r.history)||!r.history.every(x=>typeof x==='string')))fail()
+ if(r.trash!==undefined&&typeof r.trash!=='boolean')fail()
+ if(r.photo!==undefined&&(typeof r.photo!=='string'||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo)))fail()
  switch(r.kind){
- case 'out':case 'in':case 'expense':
- if(!currencies.includes(r.currency)||!validAmount(r.amount)||typeof r.memo!=='string'||!Array.isArray(r.pay)||r.kind==='expense'&&r.pay.length||r.due!==''&&(!validDate(r.due)||r.due<r.date))fail()
- let n=r.amount
+ case 'income':case 'out':case 'in':case 'expense':
+ if(r.account!==undefined&&typeof r.account!=='string')fail()
+
+ if(r.cancelled!==undefined&&(!Array.isArray(r.cancelled)||!r.cancelled.every(x=>typeof x==='string')))fail()
+ if(!currencies.includes(r.currency)||!validAmount(r.amount)||typeof r.memo!=='string'||!Array.isArray(r.pay)||['expense','income'].includes(r.kind)&&r.pay.length||r.due!==''&&(!validDate(r.due)||r.due<r.date))fail()
+ let n=r.amount;const seen=new Set()
  for(const p of r.pay){
  if(!validAmount(p.amount)||!validDate(p.date)||p.date<r.date||typeof p.memo!=='string')fail()
+ if(p.uid!==undefined){if(typeof p.uid!=='string'||seen.has(p.uid)||r.cancelled?.includes(p.uid))fail();seen.add(p.uid)}
  n-=p.amount
  if(n<0)throw Error('Платёж превышает остаток долга.')
  }
  break
+ case 'target':if(!Number.isInteger(r.value)||r.value<1||r.value>999999||typeof r.link!=='string')fail();break
  case 'note':if(typeof r.tag!=='string'||typeof r.pin!=='boolean')fail();break
  case 'goal':if((r.due!==''&&!validDate(r.due))||typeof r.unit!=='string'||![r.start,r.target,r.value].every(Number.isFinite)||r.start===r.target)fail();break
  case 'sport':if(!Number.isInteger(r.sets)||r.sets<1||r.sets>999||!Number.isInteger(r.value)||r.value<1||r.value>99999)fail();break

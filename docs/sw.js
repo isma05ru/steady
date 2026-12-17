@@ -1,4 +1,4 @@
-const key='steady-app-v2.0.0'
+const key='steady-app-v2.1.0'
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(key)
  await c.addAll(['./','./icon.png','./steady-180.png','./steady-192.png','./manifest.webmanifest'].map(path=>new Request(path,{cache:'reload'})))
