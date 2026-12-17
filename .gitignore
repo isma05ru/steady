@@ -1,0 +1,5 @@
+node_modules/
+Steady.html
+*.log
+check.sh
+prepare.py

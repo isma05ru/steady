@@ -1,0 +1,26 @@
+:root,:root[data-theme=day]{--bg:#f1f3ef;--paper:#fffefa;--ink:#1d302d;--muted:#51645f;--border:#d8dfd9;--btn:#26594e;--accent:#26594e;--inner:#edf1ed;--tint:#dcebe0;--track:#dae3de;--zenith:#637e79;--horizon:#e0cba6;--disc:#fcf1ce;--far:#8e9c88;--mist:#adb7a0;--ridge:#566f68;--shade:#1a3e38}
+:root[data-theme=night]{--bg:#101819;--paper:#1a2526;--ink:#ecf0ea;--muted:#b3c2bd;--border:#344343;--btn:#396959;--accent:#b4ddc6;--inner:#253334;--tint:#2c453d;--track:#394a49;--zenith:#142733;--horizon:#63747a;--far:#384f5c;--ridge:#22363e;--shade:#142b31}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.brand{font-size:27px;font-weight:720;letter-spacing:-1.1px;display:flex;gap:10px}.brand img{display:block;width:39px;height:39px;border-radius:12px}
+main{max-width:1060px}nav button.active{border-color:var(--btn);color:var(--accent)}
+.duo{display:grid;grid-template-columns:1.9fr 1fr;gap:14px}.duo .hero{margin:0;border-radius:20px}
+.dailyFood{padding:22px;align-items:stretch;justify-content:space-between;text-align:left;background:var(--tint);color:var(--ink);border-radius:20px;flex-direction:column}
+.dailyFood span{display:flex;align-items:center;gap:8px;font-size:16px}.dailyFood span:last-child{font-size:15px;font-weight:500}.dailyFood svg:last-child{margin-left:auto}
+.dailyFood b,.foodTotal strong{font-size:clamp(34px,4vw,48px);font-weight:680;letter-spacing:-1.7px}.dailyFood small,.foodTotal small{font-size:17px;font-weight:500;letter-spacing:0}
+.drive em{background:var(--accent)}.intro,.intro button,.soft,.mealSlots button.soft{background:var(--tint);color:var(--accent)}.intro button{background:var(--paper)}.backups input[hidden]{display:none}
+.backups summary{cursor:pointer;padding:12px;font-size:16px}.backups button{margin:5px;padding:12px}.backups p{margin:10px auto;max-width:460px;line-height:1.5}
+.foodSplit{display:grid;grid-template-columns:1fr 1.12fr;gap:14px;align-items:start}.foodSplit .block{margin:0;min-width:0}
+.nutrition .agenda h1{margin:4px 0}.nutrition .block{padding:20px}.nutrition h2{margin:0 0 14px}
+.foodTotal{display:grid;justify-items:center;gap:3px;margin:6px auto 16px}.foodTotal span{font-size:15px;color:var(--muted);text-align:center}
+.foodOverview .weekJump{justify-content:center;gap:16px}.weekJump b:first-letter{text-transform:uppercase}
+.foodChart{display:flex;gap:5px;height:140px}.foodChart button{display:grid;grid-template-rows:16px 1fr 18px;gap:6px;padding:0;min-width:0;flex:1}
+.foodChart button span{width:100%;min-width:12px;max-width:48px;justify-self:center;display:flex;align-items:end;border-radius:6px;overflow:hidden;background:var(--inner)}
+.foodChart button{grid-template-columns:100%}.foodChart button i{display:block;width:100%;background:var(--btn);border-radius:6px}.foodChart small{font-size:13px;font-weight:600;white-space:nowrap;justify-self:center}
+.foodChart.chart2 span{min-width:0}.foodChart.chart2{gap:3px}.foodChart.chart2 small{font-size:11px}
+.foodForm input{background:var(--inner);border-color:var(--border);margin-bottom:12px}.foodForm label{font-size:15px;font-weight:600}
+.mealSlots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}.mealSlots button{border:1px solid var(--border);font-size:15px}.mealSlots button[aria-pressed=true]{text-decoration:none}
+.foodLine{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);padding:8px 0}.foodLine button:first-child{flex:1;min-width:0;text-align:left;justify-content:space-between;padding:0;overflow-wrap:anywhere}.foodLine svg{flex:none;color:var(--muted)}.foodLine small{display:block;color:var(--muted);margin-top:5px}
+.foodLog h3{margin:20px 0 8px;font-size:16px}.recent{padding:8px 12px;background:var(--inner);font-size:14px;margin:3px;overflow-wrap:anywhere;max-width:100%}
+.swatch.day{background:#dcebe0;color:#26594e}.swatch.night{background:#1a2526;color:#edf2ed}
+@media(max-width:730px){.duo,.foodSplit{grid-template-columns:1fr;gap:10px}.dailyFood{padding:14px 18px;display:grid;grid-template-columns:1fr auto;align-items:center}.dailyFood b{font-size:26px;grid-row:1/3;grid-column:2}.dailyFood span:last-child{font-size:13px}.dailyFood span{font-size:15px}.dailyFood svg:last-child{display:none}.dailyFood small{font-size:14px}.nutrition .block{padding:12px}.brand{font-size:22px;gap:6px}.brand img{width:32px;height:32px}.foodChart small{font-size:11px}nav{justify-content:space-between;gap:0}nav button{padding:0 1px 7px;font-size:13px;gap:5px;flex-direction:column}nav button svg{display:block}.chart3 small{font-size:10px}}
+@media(max-width:375px){.brand img{display:none}nav button{font-size:12px}.dailyFood{padding:12px}.dailyFood span{font-size:13px}.dailyFood b{font-size:21px}.dailyFood span:last-child{font-size:12px}}
