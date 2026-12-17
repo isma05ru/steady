@@ -1,3 +1,5 @@
+import {Dock,Hub,Balance,useHub,Best} from './hub'
+import {Gate} from './privacy'
 "use client"
 import {useMemo,useState,useEffect,useRef} from "react"
 import {Utensils,Palette,Rows3,Scan,LayoutDashboard,Trophy,Flame,PenLine,Sunrise,Sun,Moon,Check,Plus,ChevronLeft,ChevronRight,ChartNoAxesColumn,CalendarDays,Ellipsis,Archive,RotateCcw,X,BookOpen,RefreshCw,Save,AlertCircle,LoaderCircle} from "lucide-react"
@@ -49,18 +51,18 @@ const fromPrize=useRef(false)
 function profile(){fromPrize.current=modal==="award";rename(name);M("profile")}
 function showPrize(p:Prize){pick(p.title);celebrate([]);M("award")}
 function go(i:number){A(i);if(!i)S(today);window.scrollTo(0,0)}
-async function sync(key?:string,payload?:any,anchor?:DOMRect,manual=false){
+async function sync(key?:string,payload?:any,anchor?:DOMRect,manual=false,expected?:any){
  if(writing.current)return
  if(key||manual){writing.current=true;B(true)}
  const id=++serial.current
  try{
- const state=await (window as any).sendToFiles({key,payload,manual})
+ const state=await (window as any).sendToFiles({key,payload,manual,expected})
  if(id===serial.current){
  D((prev:Data)=>JSON.stringify(prev)===JSON.stringify(state)?prev:state);E("");R(true)
  localMode(Boolean((window as any).localOnly))
  if(key||manual)stamp(new Date().toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit",second:"2-digit"}))
  if(key==="profile"){M(chosen&&modal==="profile"&&fromPrize.current?"award":"");fromPrize.current=false}
- else if(key&&!key.startsWith("f:")){
+ else if(key&&!key.startsWith("f:")&&!key.startsWith("x:")){
   if(key.startsWith("d:")){
    const habit=items.find(h=>check(selected,h)===key)
    if(payload===true&&state[key]===true&&habit&&!done(selected,habit)){
@@ -81,7 +83,7 @@ async function sync(key?:string,payload?:any,anchor?:DOMRect,manual=false){
  }
  }
  return true
- }catch{if(id===serial.current)E(key||manual?"Запись не подтверждена. Проверь свободное место и повтори действие.":"Хранилище недоступно. Открой сайт в обычной вкладке Safari.")}
+ }catch(err){if(id===serial.current)E(err?.message==="conflict"?"Запись изменилась в другой вкладке. Обновите список.":key||manual?"Запись не подтверждена. Проверь свободное место и повтори действие.":"Хранилище недоступно. Открой сайт в обычной вкладке Safari.")}
  finally{if(key||manual){writing.current=false;B(false)}}
 }
 useEffect(()=>{
@@ -102,6 +104,7 @@ useEffect(()=>{
   if((last||Object.keys(data).some(key=>key.startsWith("d:")&&data[key]===true&&key.slice(2,12)>=shift(monday,-7)&&key.slice(2,12)<monday))&&Object.keys(data).some(k=>k.startsWith("h:")))M("report")
  }catch{}
 },[ready,today])
+const hub=useHub({data,sync,today,go,busy,task:(name='')=>edit({...blank,name,start:today,once:true})})
 if(!today)return null
 const habits:Habit[]=Object.keys(data).filter(k=>k.startsWith("h:")).map(k=>({...data[k],id:k.slice(2)}))
 const active=habits.filter(h=>!h.end)
@@ -140,11 +143,11 @@ const status=error?<button className="warn" onClick={()=>sync()}><AlertCircle/>{
 const add=<button className="primary" disabled={!ready||busy} onClick={()=>edit()}><Plus size={20}/>Добавить</button>
 return <main>
 {cheer&&!modal&&<div role="status" className="shout">{cheer}</div>}
-<header><strong className="brand"><img src="/favicon.svg" width="36" alt=""/>Steady</strong><button onClick={()=>sync()} aria-label={demo?"Обновить":"Обновить план"} className="cloud" title={demo?"Обновить":"Обновить план"}>{busy||!ready?<LoaderCircle className="spin"/>:error?<AlertCircle/>:<RefreshCw size={21}/>}</button><button className="palette" title="Оформление" aria-label="Оформление" onClick={()=>M("style")}><Palette size={22}/></button>{tab!==4&&add}</header>
-<nav>{[0,4,1,2,3].map(i=>{const Icon=[CalendarDays,ChartNoAxesColumn,Trophy,Archive,Utensils][i];return <button key={i} className={tab===i?"active":""} onClick={()=>go(i)}><Icon size={18}/>{["День","Прогресс","Награды","Архив","Питание"][i]}</button>})}</nav>
+<header><strong className="brand"><img src="/favicon.svg" width="36" alt=""/>Steady<small className="version">2.0</small></strong><button onClick={()=>sync()} aria-label={demo?"Обновить":"Обновить план"} className="cloud" title={demo?"Обновить":"Обновить план"}>{busy||!ready?<LoaderCircle className="spin"/>:error?<AlertCircle/>:<RefreshCw size={21}/>}</button><button className="palette" title="Оформление" aria-label="Оформление" onClick={()=>M("style")}><Palette size={22}/></button>{tab===0?add:<button className="soft" onClick={()=>hub.open('menu')}>＋</button>}</header>
+<Dock tab={tab} go={go} open={hub.open}/>{hub.modal}
 {status}
 {problem&&<p role="alert">Оформление изменено до закрытия трекера. Сохранить его на устройстве не удалось.</p>}
-{!ready?<p>{error?"":"Загружаем привычки…"}</p>:tab===4?<Food key={today} today={today} data={data} busy={busy} sync={sync}/>:tab===0?<>
+{!ready?<p>{error?"":"Загружаем привычки…"}</p>:tab>=5?<Hub h={hub} tab={tab}/>:tab===4?<Food key={today} today={today} data={data} busy={busy} sync={sync}/>:tab===0?<>
 <div className="duo"><section className="hero">
 <Landscape/>
 <div className="daycopy"><small>{selected===today?"Сегодня":date(selected).toLocaleDateString("ru",{weekday:"long"})}, {fmt(selected)}</small>
@@ -155,7 +158,7 @@ return <main>
 <small>{demo?"Отметки временные":offline?"На устройстве":"На этом устройстве"}</small></span>
 <button type="button" disabled={busy||demo} onClick={()=>sync(undefined,undefined,undefined,true)}><Save size={18}/>Сохранить</button>
 </div>}
-<Drive streak={stats.streak} best={stats.best} marked={list(today).some(h=>done(today,h))} open={()=>go(2)}/>
+<Balance h={hub} mini/><Drive streak={stats.streak} best={stats.best} marked={list(today).some(h=>done(today,h))} open={()=>go(2)}/>
 <div className="quick">
  <button onClick={()=>M("report")}><ChartNoAxesColumn size={18}/>Отчёт</button>
  <button onClick={()=>go(2)}><Trophy size={18} color="currentColor"/>{stats.count}/{stats.prizes.length}</button>
@@ -179,7 +182,7 @@ return <section className={"block p"+i} key={p}><div className="heading">{kitten
 {selected===today&&offPlan.length>0&&<details className="block resting"><summary>В другие дни · {offPlan.length}</summary>
 {offPlan.map(h=><button key={h.id} onClick={()=>edit(h)}><span>{h.name}<small>{(h.start>today?"С "+fmt(h.start)+" · ":"")+weekdays(h,h.start>today?h.start:today).map(v=>shorts[v]).join(' · ')}</small></span><PenLine size={17}/></button>)}</details>}
 {items.length>0&&preset}
-</>:tab===1?<><h1>Прогресс</h1><h2>Итоги недели</h2><CatReport {...weeklyProps} initial={0}/>
+</>:tab===1?<><h1>Прогресс</h1><div className="v2"><div className="tiles">{[[8,"Цели и здоровье"],[7,"Упражнения"],[2,"Награды"],[3,"Архив"]].map(([i,title])=><button key={i} onClick={()=>go(i)}>{title} ↗</button>)}</div><Best data={data}/></div><h2>Итоги недели</h2><CatReport {...weeklyProps} initial={0}/>
 <section className="block overview"><h2>Последние 7 дней</h2><p>Нажми на столбец, чтобы открыть день.</p>
 <div className="bars">{lastWeek.map(({s,n,total})=><button key={s} onClick={()=>{go(0);S(s);customize(theme,0)}} aria-label={fmt(s)+' · '+n+' из '+total}><b>{total?n+'/'+total:'—'}</b><span><i style={{height:(total?n/total*100:0)+'%'}}/></span><small>{shorts[(date(s).getDay()+6)%7]} {date(s).getDate()}</small></button>)}</div></section>
 <div className="views">{[7,30,90].map(t=><button key={t} aria-pressed={period===t} onClick={()=>range(t)}>{t} дней</button>)}</div><p>{fmt(days[0])} — {fmt(today)}</p>
@@ -187,7 +190,7 @@ return <section className={"block p"+i} key={p}><div className="heading">{kitten
 {active.filter(h=>!h.once&&h.start<=today).map(h=>{let eligible=days.filter(s=>scheduled(h,s)||done(s,h)),total=eligible.filter(s=>done(s,h)).length
 let streak=0;for(let s=done(today,h)?today:shift(today,-1);s>=h.start;s=shift(s,-1)){if(done(s,h))streak++;else if(scheduled(h,s))break}
 return <section className="block" key={h.id}><div className="heading"><h2>{h.name}</h2><button aria-label={"Расписание "+h.name} onClick={()=>edit(h)}><PenLine size={17}/></button></div><p>Выполнено {total} из {eligible.length} · Серия по плану — {streak}</p><div className="grid" style={{gridTemplateColumns:"repeat("+(period===7?7:15)+",1fr)"}}>{days.map(s=><i key={s} title={fmt(s)} className={done(s,h)?"yes":!scheduled(h,s)?"before":""}/>)}</div></section>})}</>:tab===2?<Display stats={stats} name={name} onName={profile} onPick={showPrize}/>:<><h1>Архив</h1>{!habits.some(h=>h.end&&!h.voided)&&<p>Здесь будут привычки, которые вы уберёте из плана.</p>}{habits.filter(h=>h.end&&!h.voided).map(h=><div className="block" key={h.id}><h2>{h.name}</h2><button className="link" disabled={busy} onClick={()=>save(restore(h,h.once?h.end!:today))}><RotateCcw size={16}/>Вернуть в план</button></div>)}</>}
-<footer><details className="backups"><summary>Резервная копия Steady</summary><p>План и дневник питания хранятся на устройстве. Сохрани файл в «Файлы» для переноса или восстановления.</p><button className="soft" onClick={()=>window.backupPlan()}>Скачать копию</button><button className="soft" onClick={()=>document.getElementById("loadCopy").click()}>Загрузить копию</button><button className="soft" onClick={()=>window.backupPlan(true)}>Копия до переноса</button><input id="loadCopy" hidden type="file" accept=".json,application/json" onChange={e=>{window.importPlan(e.target.files?.[0]);e.target.value=""}}/></details></footer>
+<footer><button className="soft" onClick={()=>hub.open("security")}>Защита и копия с паролем</button><details className="backups"><summary>Резервная копия Steady</summary><p>Все записи хранятся на устройстве. Копии ниже содержат открытые данные, включая финансы. Сохрани файл в «Файлы» для переноса или восстановления.</p><button className="soft" onClick={()=>window.backupPlan()}>Скачать копию</button><button className="soft" onClick={()=>document.getElementById("loadCopy").click()}>Загрузить копию</button><button className="soft" onClick={()=>window.backupPlan(true)}>Копия до переноса</button><input id="loadCopy" hidden type="file" accept=".json,application/json" onChange={e=>{window.importPlan(e.target.files?.[0]);e.target.value=""}}/></details></footer>
 <dialog ref={dialog} onCancel={()=>M("")}><div className="heading"><h2>{modal==="report"?"Итоги недели":modal==="style"?"Оформление":modal==="profile"?"Имя на наградах":modal==="award"?(fresh.length?"Новая награда":"Мои награды"):modal==="sets"?"Готовые наборы":form.once?(form.id?"Изменить дело":"Новое дело"):form.id?"Изменить привычку":"Новая привычка"}</h2><button aria-label="Закрыть" onClick={()=>M("")}><X/></button></div>
 {status}
 {modal==="report"?<CatReport {...weeklyProps}/>:modal==="style"?<><ThemePicker theme={theme} pick={v=>customize(v,mode)}/><p>Оформление и вид плана выбираются отдельно на каждом устройстве.</p><button className="primary nextPrize" onClick={()=>M("")}>Готово</button></>:modal==="profile"?<form onSubmit={e=>{e.preventDefault();sync("profile",draft.trim())}}>
@@ -210,4 +213,4 @@ return <section className="block" key={h.id}><div className="heading"><h2>{h.nam
 </form>}</dialog>
 </main>}
 
-import {createRoot} from "react-dom/client";createRoot(document.getElementById("root")!).render(<App/>);
+import {createRoot} from "react-dom/client";createRoot(document.getElementById("root")!).render(<Gate><App/></Gate>);

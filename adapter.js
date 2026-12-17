@@ -14,19 +14,20 @@ try{Object.assign(window.settings,JSON.parse(localStorage.getItem(key+'.ui')||'{
 window.sendToFiles=async op=>{
  if(op.prefs){localStorage.setItem(key+'.ui',JSON.stringify(op.prefs));return true}
  const db=readDB()
+ if(op.key?.startsWith("x:")&&JSON.stringify(db.entries[op.key]?.value)!==JSON.stringify(op.expected))throw Error("conflict")
  if(op.key)change(db,op,Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'))
  const rolled=window.rollPlan?.(db,h=>change(db,{key:'h:'+h.id,payload:h},h.id))
  if(rolled||op.key||op.manual||localStorage.getItem(key)===null)commit(db)
  return values(db)
 }
-window.backupPlan=(previous=false)=>{
+window.backupPlan=async(previous=false,password='')=>{
  try{
  const raw=previous?localStorage.getItem(key+'.beforeImport'):JSON.stringify({...readDB(),app:'steady'})
  if(!raw){alert('Копии до переноса пока нет.');return}
- const file=new Blob([raw],{type:'application/json'})
+ const file=new Blob([password?await window.seal(raw,password):raw],{type:'application/json'})
  const a=document.createElement('a')
  a.href=URL.createObjectURL(file)
- a.download=(previous?'Steady-before-':'Steady-')+new Date().toISOString().slice(0,10)+'.json'
+ a.download=(password?'Steady-secure-':previous?'Steady-before-':'Steady-')+new Date().toISOString().slice(0,10)+'.json'
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }catch{alert('Не удалось создать копию. Проверь доступ к хранилищу.')}
 }

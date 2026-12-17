@@ -1,6 +1,7 @@
 function validate(db) {
  if(!db||db.version!==1||!db.entries||typeof db.entries!=="object"||Array.isArray(db.entries))throw Error("Некорректный файл")
  for(const [k,v] of Object.entries(db.entries)){
+  if(/^x:[a-f0-9]{32}$/.test(k)){if(typeof v?.stamp!=="string")throw Error();window.checkExtra(v.value);continue}
   if(/^f:[a-f0-9]{32}$/.test(k)){
    const r=v?.value
    if(typeof v?.stamp!=='string'||(r!==null&&(!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||new Date(r.date+'T12:00:00Z').toISOString().slice(0,10)!==r.date||!Number.isInteger(r.kcal)||r.kcal<1||r.kcal>99999||typeof r.name!=='string'||r.name.length>100||![0,1,2,3].includes(r.slot))))throw Error('Проверь запись питания')

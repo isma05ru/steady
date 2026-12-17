@@ -24,7 +24,7 @@ export function Focus({items,finish,busy,edit,kitten,dateKey}:{dateKey:string,ki
  <button className="primary" disabled={busy} onClick={e=>finish(h,e.currentTarget.getBoundingClientRect())}><Check size={19}/>Выполнено</button>
  <button className="link" onClick={()=>edit(h)}>Изменить</button></section>
 }
-function Timer({id,dateKey}:{id:string,dateKey:string}){
+export function Timer({id,dateKey}:{id:string,dateKey:string}){
  const saved=timerData(),prev=saved?.id===id&&(saved.date===dateKey||saved.end>Date.now())?saved:null
  const [end,setEnd]=useState(prev?.end||0),[remaining,setTime]=useState(prev?.remaining??600),[length,setLength]=useState(prev?.length||600)
  const [failed,fail]=useState(false)
